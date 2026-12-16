@@ -147,7 +147,9 @@ npm run setup
 npm run test:saucedemo
 npm run report
 ```
+### Playwright report
 
+![Playwright report: 11 passed, 7 failed](images/ui/playwright-report.png)
 ## 2. API testing
 
 Eleven requests to https://restful-booker.herokuapp.com, sent with Postman: six main steps and five that try to break the API. Three bugs are reported below.
