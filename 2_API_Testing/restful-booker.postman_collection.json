@@ -1,0 +1,542 @@
+{
+  "info": {
+    "name": "Restful Booker API tests",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Task 1, Part 2. Run the requests in order: the token and booking ID are saved automatically for the next request. Expected codes follow the training slides, so a red status test means the API answered differently."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://restful-booker.herokuapp.com"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "bookingId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Main steps",
+      "item": [
+        {
+          "name": "01 Log in",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const expected = 200;",
+                  "console.log(pm.info.requestName + ' | expected ' + expected + ' | actual ' + pm.response.code);",
+                  "pm.test('Status code is ' + expected, () => pm.expect(pm.response.code).to.equal(expected));",
+                  "pm.test('A token is returned', () => pm.expect(pm.response.json().token).to.be.a('string').and.not.empty);",
+                  "pm.collectionVariables.set('token', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"password123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth"
+              ]
+            }
+          }
+        },
+        {
+          "name": "02 Create booking",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const expected = 201;",
+                  "console.log(pm.info.requestName + ' | expected ' + expected + ' | actual ' + pm.response.code);",
+                  "pm.test('Status code is ' + expected, () => pm.expect(pm.response.code).to.equal(expected));",
+                  "pm.test('A booking ID is returned', () => pm.expect(pm.response.json().bookingid).to.be.a('number'));",
+                  "pm.collectionVariables.set('bookingId', pm.response.json().bookingid);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"Asha\",\n  \"lastname\": \"Tester\",\n  \"totalprice\": 150,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"2027-01-10\",\n    \"checkout\": \"2027-01-12\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking"
+              ]
+            }
+          }
+        },
+        {
+          "name": "03 Read booking",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const expected = 200;",
+                  "console.log(pm.info.requestName + ' | expected ' + expected + ' | actual ' + pm.response.code);",
+                  "pm.test('Status code is ' + expected, () => pm.expect(pm.response.code).to.equal(expected));",
+                  "pm.test('It is the data I sent', () => {",
+                  "  const b = pm.response.json();",
+                  "  pm.expect(b.firstname).to.equal('Asha');",
+                  "  pm.expect(b.lastname).to.equal('Tester');",
+                  "  pm.expect(b.totalprice).to.equal(150);",
+                  "  pm.expect(b.depositpaid).to.equal(true);",
+                  "  pm.expect(b.bookingdates).to.eql({ checkin: '2027-01-10', checkout: '2027-01-12' });",
+                  "  pm.expect(b.additionalneeds).to.equal('Breakfast');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{bookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{bookingId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "04 Update booking",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const expected = 200;",
+                  "console.log(pm.info.requestName + ' | expected ' + expected + ' | actual ' + pm.response.code);",
+                  "pm.test('Status code is ' + expected, () => pm.expect(pm.response.code).to.equal(expected));",
+                  "pm.test('The name changed, the rest did not', () => {",
+                  "  const b = pm.response.json();",
+                  "  pm.expect(b.firstname).to.equal('Meera');",
+                  "  pm.expect(b.lastname).to.equal('Tester');",
+                  "  pm.expect(b.totalprice).to.equal(150);",
+                  "  pm.expect(b.depositpaid).to.equal(true);",
+                  "  pm.expect(b.bookingdates).to.eql({ checkin: '2027-01-10', checkout: '2027-01-12' });",
+                  "  pm.expect(b.additionalneeds).to.equal('Breakfast');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "token={{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"Meera\",\n  \"lastname\": \"Tester\",\n  \"totalprice\": 150,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"2027-01-10\",\n    \"checkout\": \"2027-01-12\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{bookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{bookingId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "05 Delete booking",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const expected = 200;",
+                  "console.log(pm.info.requestName + ' | expected ' + expected + ' | actual ' + pm.response.code);",
+                  "pm.test('Status code is ' + expected, () => pm.expect(pm.response.code).to.equal(expected));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token={{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{bookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{bookingId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "06 Read deleted booking",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const expected = 404;",
+                  "console.log(pm.info.requestName + ' | expected ' + expected + ' | actual ' + pm.response.code);",
+                  "pm.test('Status code is ' + expected, () => pm.expect(pm.response.code).to.equal(expected));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{bookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{bookingId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Try to break it",
+      "item": [
+        {
+          "name": "07 Log in with wrong password",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const expected = 401;",
+                  "console.log(pm.info.requestName + ' | expected ' + expected + ' | actual ' + pm.response.code);",
+                  "pm.test('Status code is ' + expected, () => pm.expect(pm.response.code).to.equal(expected));",
+                  "pm.test('No token is returned', () => pm.expect(pm.response.text()).to.not.include('token'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"wrong_password\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth"
+              ]
+            }
+          }
+        },
+        {
+          "name": "08 Create without first name",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const expected = 400;",
+                  "console.log(pm.info.requestName + ' | expected ' + expected + ' | actual ' + pm.response.code);",
+                  "pm.test('Status code is ' + expected, () => pm.expect(pm.response.code).to.equal(expected));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lastname\": \"Tester\",\n  \"totalprice\": 150,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"2027-01-10\",\n    \"checkout\": \"2027-01-12\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking"
+              ]
+            }
+          }
+        },
+        {
+          "name": "09 Setup: create a booking for test 10",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const expected = 201;",
+                  "console.log(pm.info.requestName + ' | expected ' + expected + ' | actual ' + pm.response.code);",
+                  "pm.test('Status code is ' + expected, () => pm.expect(pm.response.code).to.equal(expected));",
+                  "pm.test('A booking ID is returned', () => pm.expect(pm.response.json().bookingid).to.be.a('number'));",
+                  "pm.collectionVariables.set('bookingId', pm.response.json().bookingid);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"Ravi\",\n  \"lastname\": \"Tester\",\n  \"totalprice\": 150,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"2027-01-10\",\n    \"checkout\": \"2027-01-12\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking"
+              ]
+            }
+          }
+        },
+        {
+          "name": "10 Update without token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const expected = 401;",
+                  "console.log(pm.info.requestName + ' | expected ' + expected + ' | actual ' + pm.response.code);",
+                  "pm.test('Status code is ' + expected, () => pm.expect(pm.response.code).to.equal(expected));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"Hacker\",\n  \"lastname\": \"Tester\",\n  \"totalprice\": 150,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"2027-01-10\",\n    \"checkout\": \"2027-01-12\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{bookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{bookingId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "11 Check the booking did not change",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const expected = 200;",
+                  "console.log(pm.info.requestName + ' | expected ' + expected + ' | actual ' + pm.response.code);",
+                  "pm.test('Status code is ' + expected, () => pm.expect(pm.response.code).to.equal(expected));",
+                  "pm.test('The name is still Ravi', () => {",
+                  "  const b = pm.response.json();",
+                  "  pm.expect(b.firstname).to.equal('Ravi');",
+                  "  pm.expect(b.lastname).to.equal('Tester');",
+                  "  pm.expect(b.totalprice).to.equal(150);",
+                  "  pm.expect(b.depositpaid).to.equal(true);",
+                  "  pm.expect(b.bookingdates).to.eql({ checkin: '2027-01-10', checkout: '2027-01-12' });",
+                  "  pm.expect(b.additionalneeds).to.equal('Breakfast');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{bookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{bookingId}}"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

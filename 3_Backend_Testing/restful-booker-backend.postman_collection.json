@@ -1,0 +1,142 @@
+{
+  "info": {
+    "name": "Restful Booker backend tests",
+    "description": "Task 1, Part 3. Four bookings, each created and then read back. Send the requests in order: the booking ID is saved automatically. A red test means a rule is missing or the saved data is different from what was sent.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "https://restful-booker.herokuapp.com" },
+    { "key": "bookingId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Booking 1 - normal",
+      "item": [
+        {
+          "name": "01 Create normal booking",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "const id = pm.response.code < 300 ? pm.response.json().bookingid : '';",
+            "pm.collectionVariables.set('bookingId', id);",
+            "pm.test('The server accepts a normal booking', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"firstname\": \"Asha\",\n  \"lastname\": \"Tester\",\n  \"totalprice\": 150,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"2027-01-10\",\n    \"checkout\": \"2027-01-12\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": { "raw": "{{baseUrl}}/booking", "host": ["{{baseUrl}}"], "path": ["booking"] }
+          }
+        },
+        {
+          "name": "02 Read normal booking",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "const b = pm.response.json();",
+            "console.log('Saved: ' + JSON.stringify(b));",
+            "pm.test('Names were saved as sent', () => pm.expect([b.firstname, b.lastname]).to.eql(['Asha', 'Tester']));",
+            "pm.test('Price was saved as sent', () => pm.expect(b.totalprice).to.equal(150));",
+            "pm.test('Deposit was saved as sent', () => pm.expect(b.depositpaid).to.equal(true));",
+            "pm.test('Dates were saved as sent', () => pm.expect(b.bookingdates).to.eql({ checkin: '2027-01-10', checkout: '2027-01-12' }));",
+            "pm.test('Additional needs were saved as sent', () => pm.expect(b.additionalneeds).to.equal('Breakfast'));"
+          ] } }],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/booking/{{bookingId}}", "host": ["{{baseUrl}}"], "path": ["booking", "{{bookingId}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Booking 2 - price -100",
+      "item": [
+        {
+          "name": "03 Create with price -100",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "const id = pm.response.code < 300 ? pm.response.json().bookingid : '';",
+            "pm.collectionVariables.set('bookingId', id);",
+            "pm.test('The server refuses a negative price (400)', () => pm.expect(pm.response.code).to.equal(400));"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"firstname\": \"Meera\",\n  \"lastname\": \"Tester\",\n  \"totalprice\": -100,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"2027-01-10\",\n    \"checkout\": \"2027-01-12\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": { "raw": "{{baseUrl}}/booking", "host": ["{{baseUrl}}"], "path": ["booking"] }
+          }
+        },
+        {
+          "name": "04 Read booking with price -100",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "console.log('Sent price: -100 | Saved: ' + pm.response.text());",
+            "pm.test('No booking with a negative price was saved', () => pm.expect(pm.response.code).to.not.equal(200));"
+          ] } }],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/booking/{{bookingId}}", "host": ["{{baseUrl}}"], "path": ["booking", "{{bookingId}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Booking 3 - checkout before check-in",
+      "item": [
+        {
+          "name": "05 Create with checkout before check-in",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "const id = pm.response.code < 300 ? pm.response.json().bookingid : '';",
+            "pm.collectionVariables.set('bookingId', id);",
+            "pm.test('The server refuses checkout before check-in (400)', () => pm.expect(pm.response.code).to.equal(400));"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"firstname\": \"Ravi\",\n  \"lastname\": \"Tester\",\n  \"totalprice\": 150,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"2027-01-20\",\n    \"checkout\": \"2027-01-10\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": { "raw": "{{baseUrl}}/booking", "host": ["{{baseUrl}}"], "path": ["booking"] }
+          }
+        },
+        {
+          "name": "06 Read booking with wrong dates",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "console.log('Sent: 2027-01-20 to 2027-01-10 | Saved: ' + pm.response.text());",
+            "pm.test('No booking with wrong dates was saved', () => pm.expect(pm.response.code).to.not.equal(200));"
+          ] } }],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/booking/{{bookingId}}", "host": ["{{baseUrl}}"], "path": ["booking", "{{bookingId}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Booking 4 - price is text",
+      "item": [
+        {
+          "name": "07 Create with price abc",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "const id = pm.response.code < 300 ? pm.response.json().bookingid : '';",
+            "pm.collectionVariables.set('bookingId', id);",
+            "pm.test('The server refuses a price that is text (400)', () => pm.expect(pm.response.code).to.equal(400));"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"firstname\": \"Kiran\",\n  \"lastname\": \"Tester\",\n  \"totalprice\": \"abc\",\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"2027-01-10\",\n    \"checkout\": \"2027-01-12\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": { "raw": "{{baseUrl}}/booking", "host": ["{{baseUrl}}"], "path": ["booking"] }
+          }
+        },
+        {
+          "name": "08 Read booking with price abc",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "console.log('Sent price: \"abc\" | Saved: ' + pm.response.text());",
+            "pm.test('No booking with a text price was saved', () => pm.expect(pm.response.code).to.not.equal(200));"
+          ] } }],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/booking/{{bookingId}}", "host": ["{{baseUrl}}"], "path": ["booking", "{{bookingId}}"] }
+          }
+        }
+      ]
+    }
+  ]
+}
