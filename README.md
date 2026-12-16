@@ -386,10 +386,41 @@ go test ./... -v
 | New password must be different from the old one | 400 | 204 |
 | Block login after 5 wrong passwords | 429 | 401 |
 
-Screenshots of the terminal output are in the
-[screenshots](4_Go_API_Tests/go-api-testing/screenshots) folder. The output is
-long, so it is shown in parts. To save all of it in a text file, run this in
-PowerShell:
+### Go test output
+
+The output of `go test ./... -v` is long, so it is shown in parts.
+
+#### Total: 47 passed, 3 failed
+
+![Go test output. Total: 47 passed, 3 failed](images/go/01-totals.png)
+
+#### Change password and list users: all passed
+
+![Go test output. Change password and list users: all passed](images/go/02-change-password-list-users.png)
+
+#### Login: all passed
+
+![Go test output. Login: all passed](images/go/03-login.png)
+
+#### Logout passed, and the 3 missing rules failed
+
+![Go test output. Logout passed, and the 3 missing rules failed](images/go/04-logout-missing-rules.png)
+
+#### Profile: all passed
+
+![Go test output. Profile: all passed](images/go/05-profile.png)
+
+#### Register: all passed
+
+![Go test output. Register: all passed](images/go/06-register.png)
+
+#### Permission middleware: all passed
+
+![Go test output. Permission middleware: all passed](images/go/07-permission.png)
+
+The `FAIL` line for the `handlers` folder is there because of the 3 missing rules.
+
+To save all of the output in a text file, run this in PowerShell:
 
 ```
 go test ./... -v | Out-File -Encoding utf8 test-output.txt
